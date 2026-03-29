@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Potato Disease Detector</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 60px auto; text-align: center; background: #f4f4f4; }
+        h1 { color: #2e7d32; }
+        input[type="file"] { margin: 20px 0; }
+        button { background: #2e7d32; color: white; padding: 10px 30px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #1b5e20; }
+        #preview { max-width: 300px; margin: 20px auto; border-radius: 10px; display: none; }
+        #result { margin-top: 20px; font-size: 22px; font-weight: bold; color: #333; }
+        #confidence { font-size: 16px; color: #666; }
+    </style>
+</head>
+<body>
+    <h1>🥔 Potato Disease Detector</h1>
+    <p>Upload a potato leaf image to detect disease</p>
+
+    <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+    <br>
+    <img id="preview" src="" alt="Preview">
+    <br>
+    <button onclick="predict()">Detect Disease</button>
+
+    <div id="result"></div>
+    <div id="confidence"></div>
+
+    <script>
+        function previewImage() {
+            const file = document.getElementById('imageInput').files[0];
+            const preview = document.getElementById('preview');
+            preview.src = URL.createObjectURL(file);
+            preview.style.display = 'block';
+        }
+
+        async function predict() {
+            const file = document.getElementById('imageInput').files[0];
+            if (!file) { alert('Please select an image first!'); return; }
+
+            const formData = new FormData();
+            formData.append('image', file);
+
+            document.getElementById('result').innerText = 'Analyzing...';
+            document.getElementById('confidence').innerText = '';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/predict/', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                document.getElementById('result').innerText = `🌿 ${data.class}`;
+                document.getElementById('confidence').innerText = `Confidence: ${data.confidence}`;
+            } catch (error) {
+                document.getElementById('result').innerText = '❌ Error connecting to server';
+            }
+        }
+    </script>
+</body>
+</html>
